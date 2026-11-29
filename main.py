@@ -92,6 +92,11 @@ def root():
     """
 
 
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui_html():
     """Custom Swagger UI with Speed Insights integration."""
