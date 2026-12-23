@@ -23,6 +23,8 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "mesh:calibrate": "node dist/mesh/calibrate.js",
+    "mesh:configure": "pnpm run build && pnpm run mesh:calibrate",
     "mesh:sql": "psql \"$DATABASE_URL\" -f mesh/sql/001_mesh_v80.sql",
     "start": "node dist/app.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
