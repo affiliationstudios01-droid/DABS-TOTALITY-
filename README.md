@@ -1,32 +1,54 @@
-# Example Webhook Receiver
+# DABS-TOTALITY-
 
-This basic example receives webhooks and logs the payload.
-It will fetch service, Postgres, or Key Value store information from the RENDER API for certain webhook types.
+Hybrid orchestration scaffold for DABS / Totality:
 
-## Prerequisites
-If you haven't already, [sign up for a Render account](https://dashboard.render.com/register).
-Creating webhooks on Render requires a Professional plan or higher. You can [view and upgrade your plan](https://dashboard.render.com/billing/update-plan) in the Render Dashboard.
+- BullMQ for high-frequency queues and reconciliation
+- Temporal for the durable purchase saga
+- an integer-cent, seven-way revenue ledger
+- an input-mesh connector and narrative registry
+- a standalone webhook receiver under `receiver/`
 
-## Deploy to Render
+This repository is **not live**. Provider credentials and infrastructure
+connections must be supplied through environment variables or the secure
+vault. The source-of-truth manifest is `mesh/MESH_MANIFEST_v63.json`.
 
-1. Use the button below to deploy to Render </br>
-<a href="https://render.com/deploy?repo=https://github.com/render-examples/webhook-receiver/tree/main"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
-
-2. Follow [instructions](https://render.com/docs/webhooks) to create a webhook with the URL from your service and `/webhook` path
-3. Follow [instructions](https://render.com/docs/api#1-create-an-api-key) to create a Render API Key
-4. Set `RENDER_WEBHOOK_SECRET` environment variable to the secret from the webhook created in step 2. SET `RENDER_API_KEY` to the key created in step 3.
-5. Trigger a service deploy and watch the webhooks roll in.
-
-## Developing
-
-Once you've created a project and installed dependencies with `pnpm install`, start a development server:
+## Commands
 
 ```bash
-pnpm run dev
+npm install
+npm run typecheck
+npm run test
+npm run build
 ```
 
-## Building
+BullMQ workers and the Temporal worker are separate processes:
 
 ```bash
-pnpm run build
+npm run worker:bullmq
+npm run worker:temporal
 ```
+
+The standalone receiver has its own package and deployment configuration:
+
+```bash
+cd receiver
+npm install
+npm run typecheck
+npm run build
+npm start
+```
+
+## Environment
+
+Never commit secret values. Copy names from `.env.example` and
+`receiver/.env.example`, then set real values in the Render dashboard or a
+local secret store.
+
+## Money rule
+
+Net profit is split across seven buckets with the largest-remainder method:
+
+Executive Vault 20%, Legacy Trust 20%, Crypto Scale 20%, Operations 10%,
+Event Reserve 10%, Co-Manager A 10%, and Co-Manager B 10%.
+
+All ledger values are integer cents and every split sums exactly to the input.
