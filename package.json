@@ -23,8 +23,10 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "dev": "npm run build && node --watch dist/app.js",
     "mesh:sql": "psql \"$DATABASE_URL\" -f mesh/sql/001_mesh_v80.sql",
     "start": "node dist/app.js",
+    "test": "npm run build && node --test dist/ledger/split.test.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "worker:bullmq": "node dist/workers/index.js",
     "worker:temporal": "node dist/temporal/worker.js"
