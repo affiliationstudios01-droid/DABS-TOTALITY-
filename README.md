@@ -1,32 +1,74 @@
-# Example Webhook Receiver
+# ⚔️ Seven Deadly Sins — Ops Engine
 
-This basic example receives webhooks and logs the payload.
-It will fetch service, Postgres, or Key Value store information from the RENDER API for certain webhook types.
+A modular FastAPI revenue + automation system. Each sin = a business function.
 
-## Prerequisites
-If you haven't already, [sign up for a Render account](https://dashboard.render.com/register).
-Creating webhooks on Render requires a Professional plan or higher. You can [view and upgrade your plan](https://dashboard.render.com/billing/update-plan) in the Render Dashboard.
+---
 
-## Deploy to Render
+## 🚀 Setup in Replit
 
-1. Use the button below to deploy to Render </br>
-<a href="https://render.com/deploy?repo=https://github.com/render-examples/webhook-receiver/tree/main"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
+1. Drop all files into your Replit project
+2. Set Secrets (Replit sidebar → Secrets):
+   - `STRIPE_WEBHOOK_SECRET` — from Stripe Dashboard → Webhooks
+   - `SHOPIFY_WEBHOOK_SECRET` — from Shopify → Notifications → Webhooks
+   - `DATABASE_URL` — leave empty for SQLite, or add Postgres URL
+3. Hit **Run** — the DB auto-creates on first launch
 
-2. Follow [instructions](https://render.com/docs/webhooks) to create a webhook with the URL from your service and `/webhook` path
-3. Follow [instructions](https://render.com/docs/api#1-create-an-api-key) to create a Render API Key
-4. Set `RENDER_WEBHOOK_SECRET` environment variable to the secret from the webhook created in step 2. SET `RENDER_API_KEY` to the key created in step 3.
-5. Trigger a service deploy and watch the webhooks roll in.
+---
 
-## Developing
+## 📡 Webhook Setup
 
-Once you've created a project and installed dependencies with `pnpm install`, start a development server:
+### Stripe
+Dashboard → Developers → Webhooks → Add endpoint:
+- URL: `https://your-replit-url/webhooks/stripe`
+- Events: `payment_intent.succeeded`, `checkout.session.completed`
 
-```bash
-pnpm run dev
+### Shopify
+Admin → Settings → Notifications → Webhooks:
+- URL: `https://your-replit-url/webhooks/shopify`
+- Event: `Order payment`
+
+---
+
+## ⚔️ The Seven Sins
+
+| Sin      | Endpoint       | Function                    |
+|----------|----------------|-----------------------------|
+| WRATH    | /api/wrath     | Sales execution + triggers  |
+| GREED    | /api/greed     | Revenue + profit metrics    |
+| PRIDE    | /api/pride     | Brand authority signals     |
+| ENVY     | /api/envy      | Competitor intelligence     |
+| LUST     | /api/lust      | Lead capture + conversion   |
+| GLUTTONY | /api/gluttony  | Data ingestion health       |
+| SLOTH    | /api/sloth     | Automation + passive ops    |
+
+---
+
+## ⚙️ Command Layer
+
+POST to `/cmd/run` with:
+```json
+{ "command": "/calc_profit 2026-05-11" }
 ```
 
-## Building
+Available commands:
+- `/help`
+- `/calc_profit [date]`
+- `/revenue_summary`
+- `/lead_summary`
+- `/sync_status`
+- `/top_platform`
 
-```bash
-pnpm run build
-```
+---
+
+## 📖 Interactive Docs
+
+Visit `/docs` in your browser — full Swagger UI auto-generated.
+
+---
+
+## 🔁 Upgrade Path
+
+1. Swap SQLite → Postgres: set `DATABASE_URL` secret
+2. Add Celery + Redis for async webhook processing
+3. Add `/api/pride` analytics (Google/Instagram API)
+4. Build a React dashboard consuming these endpoints

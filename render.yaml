@@ -1,15 +1,24 @@
+# Render Blueprint for the Seven Sins Ops Engine (draft, Oct 25, 2026).
+# Prepared by Lux, NOT deployed. No secrets are in this file.
+# To use it on Render, this folder must first be pushed to a GitHub repo
+# Render can pull; Render cannot deploy from this local workspace directly.
+# Secrets are entered in Render's dashboard only (sync: false below means
+# Render prompts for them at deploy time, they are not stored here).
 services:
-- type: web
-  name: webhook-receiver
-  runtime: node
-  repo: https://github.com/render-examples/webhook-receiver
-  branch: main
-  plan: starter
-  envVars:
-  - key: RENDER_API_TOKEN
-    sync: false
-  - key: RENDER_WEBHOOK_SECRET
-    sync: false
-  region: oregon
-  buildCommand: pnpm install && pnpm run build
-  startCommand: pnpm run start
+  - type: web
+    name: seven-sins-ops-engine
+    plan: free
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /
+    envVars:
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: SHOPIFY_WEBHOOK_SECRET
+        sync: false
+      - key: ADMIN_API_TOKEN
+        sync: false
+    # DATABASE_URL is intentionally omitted: with no DATABASE_URL the app
+    # uses SQLite (see database.py). Only add a DATABASE_URL env var in
+    # Render if you are pointing at a real Postgres database.
