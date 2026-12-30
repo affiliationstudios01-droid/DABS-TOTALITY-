@@ -30,11 +30,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 ## Before any real deployment
-1. Set `STRIPE_WEBHOOK_SECRET` and `SHOPIFY_WEBHOOK_SECRET` in the host's
-   secret store — never in code, never pasted into chat. Without them the
-   webhook endpoints accept unsigned payloads (dev behavior).
-2. The API and `/cmd/run` endpoints have **no authentication** — do not
-   expose them publicly until auth is added.
+1. Set `STRIPE_WEBHOOK_SECRET`, `SHOPIFY_WEBHOOK_SECRET`, and
+   `ADMIN_API_TOKEN` in the host's secret store — never in code or chat.
+   Webhooks fail closed when their provider secret is unset.
+2. The `/api/*` and `/cmd/run` endpoints require the admin bearer token;
+   they return 503 until it is configured.
 3. Fees are estimates hardcoded in `webhooks.py` (Stripe 2.9% + $0.30,
    Shopify 2%), not actuals from Stripe balance transactions.
 4. No deployment has been made: not on Replit, Render, or Vercel.

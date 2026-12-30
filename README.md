@@ -4,14 +4,17 @@ A modular FastAPI revenue + automation system. Each sin = a business function.
 
 ---
 
-## 🚀 Setup in Replit
+## 🚀 Setup
 
-1. Drop all files into your Replit project
-2. Set Secrets (Replit sidebar → Secrets):
+1. Install the Python dependencies with `pip install -r requirements.txt`.
+2. Set these environment variables in your host's secret store:
    - `STRIPE_WEBHOOK_SECRET` — from Stripe Dashboard → Webhooks
    - `SHOPIFY_WEBHOOK_SECRET` — from Shopify → Notifications → Webhooks
+   - `ADMIN_API_TOKEN` — required for `/api/*` and `/cmd/run`
    - `DATABASE_URL` — leave empty for SQLite, or add Postgres URL
-3. Hit **Run** — the DB auto-creates on first launch
+3. Start the service with `uvicorn main:app --host 0.0.0.0 --port $PORT`.
+
+Operator routes fail closed with HTTP 503 until `ADMIN_API_TOKEN` is configured. SQLite is suitable for local development only; use persistent PostgreSQL storage for a real deployment.
 
 ---
 
@@ -62,7 +65,7 @@ Available commands:
 
 ## 📖 Interactive Docs
 
-Visit `/docs` in your browser — full Swagger UI auto-generated.
+Visit `/docs` in your browser — full Swagger UI auto-generated. Operator routes require an `Authorization: Bearer <ADMIN_API_TOKEN>` header.
 
 ---
 

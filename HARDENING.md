@@ -70,24 +70,23 @@ fail-open webhook behavior the audit flagged.
     not configured. With `ADMIN_API_TOKEN` unset, `/api` and `/cmd`
     returned 503 while a signed webhook still processed normally.
 
-## Deploy-time notes (no changes made)
+## Deploy-time notes (operator action still required)
 
-- `render.yaml` declares the two webhook secrets (`sync: false`) but
-  does NOT declare `ADMIN_API_TOKEN`. Before deploying, add
-  `ADMIN_API_TOKEN` in the Render dashboard the same way — until it is
-  set, `/api/*` and `/cmd/run` will answer 503, which is the intended
-  fail-closed behavior, not an outage.
+- `render.yaml` declares both webhook secrets and `ADMIN_API_TOKEN`
+  (`sync: false`). Enter all three in the Render dashboard before
+  deployment; until configured, their protected routes fail closed.
 - `RENDER_DEPLOY_CHECKLIST.md` pre-deploy items 2 (add auth) and the
   unsigned-payload half of item 3 are satisfied by this pass; item 1
   (roll the exposed Stripe key) and entering the real webhook secrets
   in Render remain Paul's steps at deploy time.
 
 ## Addendum — November 13, 2026: webhook dedup + deploy-file fixes
-- New `webhook_events` table (models.py): provider + unique event_id + type.
-  webhooks.py records the delivery BEFORE processing (`already_seen`);
-  a provider retry returns {"status": "duplicate"} and writes nothing.
-  Stripe key = event id; Shopify key = X-Shopify-Webhook-Id header,
-  falling back to "{topic}:{order_id}".
+- New `webhook_events` table (models.py): provider-qualified unique event id + type.
+  The marker is flushed in the same transaction as business records; failed
+  processing rolls back both so a provider retry can succeed. Completed retries
+  return `{"status": "duplicate"}` without writing another order or transaction.
+  Stripe key = event id; Shopify key = `X-Shopify-Webhook-Id` header,
+  falling back to `{topic}:{order_id}`.
 - Local smoke test (throwaway SQLite, test-only secrets): signed Stripe
   $68.00 payment_intent.succeeded recorded (net 65.73, same as Nov 4);
   identical retry -> duplicate. Shopify orders/paid $110.00 stored;
@@ -95,3 +94,10 @@ fail-open webhook behavior the audit flagged.
 - render.yaml: `plan: free` added (an unset plan defaults to PAID on
   Render) and `ADMIN_API_TOKEN` declared with sync: false alongside the
   two webhook secrets.
+
+## Addendum — December 30, 2026: merge follow-up
+- Removed generated Python bytecode from version control and ignored future
+  bytecode/virtual environments.
+- Corrected malformed payload handling, fee summaries, and stale deployment
+  instructions. See `CHECKLIST.md` for current verification and deployment
+  items.

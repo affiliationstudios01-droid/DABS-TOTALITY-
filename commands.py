@@ -1,9 +1,11 @@
 import json
 import os
+from datetime import date as calendar_date
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func, text
+from sqlalchemy.exc import SQLAlchemyError
 from database import get_db
 from models import Order, Transaction, Lead, CommandLog
 
@@ -20,7 +22,7 @@ COMMAND_REGISTRY = {
 
 
 class CommandRequest(BaseModel):
-    command: str   # e.g. "/calc_profit 2026-05-11"
+    command: str = Field(min_length=1, max_length=256)
 
 
 def _log(db, command, params, result):
@@ -32,10 +34,12 @@ def _log(db, command, params, result):
 def run_command(req: CommandRequest, db: Session = Depends(get_db)):
     raw = req.command.strip()
 
-    if not raw.startswith("/"):
+    if not raw or not raw.startswith("/"):
         return {"error": "Commands must start with /  — try /help"}
 
     parts  = raw[1:].split()
+    if not parts:
+        return {"error": "Command name is required — try /help"}
     action = parts[0]
     args   = parts[1:]
 
@@ -47,16 +51,28 @@ def run_command(req: CommandRequest, db: Session = Depends(get_db)):
 
     # ── /calc_profit [date] ────────────────────────────────────────────────
     if action == "calc_profit":
+        if len(args) > 1:
+            return {"error": "Usage: /calc_profit [date YYYY-MM-DD]"}
         date = args[0] if args else None
+        if date:
+            try:
+                parsed_date = calendar_date.fromisoformat(date)
+            except ValueError:
+                return {"error": "Date must use YYYY-MM-DD format"}
+            if parsed_date.isoformat() != date:
+                return {"error": "Date must use YYYY-MM-DD format"}
         q = db.query(func.sum(Transaction.gross), func.sum(Transaction.net))
         if date:
             q = q.filter(func.date(Transaction.created_at) == date)
         gross, net = q.one()
+        fees = db.query(func.sum(Transaction.fees))
+        if date:
+            fees = fees.filter(func.date(Transaction.created_at) == date)
         result = {
             "date" : date or "all-time",
             "gross": float(gross or 0),
             "net"  : float(net or 0),
-            "fees" : float((gross or 0) - (net or 0))
+            "fees" : float(fees.scalar() or 0)
         }
         _log(db, action, args, result)
         return result
@@ -97,7 +113,8 @@ def run_command(req: CommandRequest, db: Session = Depends(get_db)):
         db_reachable = True
         try:
             db.execute(text("SELECT 1"))
-        except Exception:
+        except SQLAlchemyError:
+            db.rollback()
             db_reachable = False
         result = {
             "database_reachable": db_reachable,

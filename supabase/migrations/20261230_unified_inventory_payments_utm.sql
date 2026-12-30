@@ -1,10 +1,16 @@
 create extension if not exists pgcrypto;
 
-create type public.entity_scope as enum (
-  'CCY_COMMERCIAL',
-  'PCP_NONPROFIT',
-  'OPS_CONSOLE'
-);
+do $$
+begin
+  create type public.entity_scope as enum (
+    'CCY_COMMERCIAL',
+    'PCP_NONPROFIT',
+    'OPS_CONSOLE'
+  );
+exception
+  when duplicate_object then null;
+end;
+$$;
 
 create table if not exists public.inventory_items (
   id uuid primary key default gen_random_uuid(),
@@ -121,3 +127,7 @@ drop trigger if exists payment_events_set_updated_at on public.payment_events;
 create trigger payment_events_set_updated_at
 before update on public.payment_events
 for each row execute function public.set_updated_at();
+
+alter table public.inventory_items enable row level security;
+alter table public.payment_events enable row level security;
+alter table public.utm_attributions enable row level security;

@@ -11,7 +11,7 @@ services:
     env: python
     buildCommand: "pip install -r requirements.txt"
     startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT"
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: STRIPE_WEBHOOK_SECRET
         sync: false

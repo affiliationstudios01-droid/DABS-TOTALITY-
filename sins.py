@@ -186,7 +186,7 @@ def gluttony_status(db: Session = Depends(get_db)):
             "competitor_signals": db.query(CompetitorSignal).count(),
             "automation_logs"   : db.query(AutomationLog).count(),
         },
-        "health": "All ingestion pipes active."
+        "health": "Database-backed ingestion counts are available."
     }
 
 

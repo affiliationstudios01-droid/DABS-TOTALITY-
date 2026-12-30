@@ -10,11 +10,12 @@ constant time. It is never logged and never stored in code.
 """
 import hmac
 import os
+from typing import Optional
 
 from fastapi import Header, HTTPException
 
 
-def require_admin_token(authorization: str = Header(default=None)) -> None:
+def require_admin_token(authorization: Optional[str] = Header(default=None)) -> None:
     token = os.getenv("ADMIN_API_TOKEN", "")
     if not token:
         raise HTTPException(status_code=503, detail="ADMIN_API_TOKEN not configured")
